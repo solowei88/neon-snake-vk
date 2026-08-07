@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Неоновая Змейка</title>
+  <meta name="description" content="Классическая змейка с неоновым оформлением, скинами, режимами и ежедневными заданиями. Съедай еду, расти и ставь рекорды!">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="score-box">
+        <span class="score-label" data-i18n="ui.score">СЧЁТ</span>
+        <span id="score" class="score-value">0</span>
+      </div>
+      <div class="score-box">
+        <span class="score-label" data-i18n="ui.best">РЕКОРД</span>
+        <span id="best" class="score-value">0</span>
+      </div>
+      <div class="score-box coin-box">
+        <span class="score-label" data-i18n="ui.coins">МОНЕТЫ</span>
+        <span id="coins" class="score-value"><span class="coin"></span><b id="coin-count">0</b></span>
+      </div>
+      <div class="score-box time-box" id="time-box" style="display:none">
+        <span class="score-label" data-i18n="ui.time">ВРЕМЯ</span>
+        <span id="time-val" class="score-value">60с</span>
+      </div>
+    </header>
+
+    <div class="xpstrip">
+      <span class="xp-lbl" id="xp-lbl">Ур. 1</span>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      <span class="xp-num" id="xp-num">0</span>
+    </div>
+
+    <div id="game-wrap">
+      <div id="stage">
+      <canvas id="canvas"></canvas>
+
+      <!-- ГЛАВНОЕ МЕНЮ -->
+      <div class="screen" id="screen-menu">
+        <div class="panel scroll menu-panel">
+          <h1 data-i18n="ui.title">Неоновая Змейка</h1>
+          <p class="sub" data-i18n="menu.sub">Съедай еду, собирай бонусы, ставь рекорды!</p>
+          <div class="mode-badge" id="menu-mode">Режим: Классика</div>
+          <div class="mode-badge" id="menu-diff">Сложность: Нормальная</div>
+          <div id="bonus-banner"></div>
+          <div class="quest-list" id="quest-list"></div>
+          <button class="btn big" id="menu-play" data-i18n="menu.play">▶ ИГРАТЬ</button>
+          <div class="btn-row">
+            <button class="btn small" id="menu-modes" data-i18n="menu.modes">Режимы</button>
+            <button class="btn small" id="menu-skins" data-i18n="menu.skins">Скины</button>
+            <button class="btn small" id="menu-bgs" data-i18n="menu.bgs">Фоны</button>
+            <button class="btn small" id="menu-ach" data-i18n="menu.ach">Награды</button>
+            <button class="btn small" id="menu-leaders" data-i18n="menu.leaders">Лидеры</button>
+            <button class="btn small" id="menu-help" data-i18n="menu.help">Как играть</button>
+            <button class="btn small" id="menu-review" data-i18n="menu.review">⭐ Оценить</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ПАУЗА -->
+      <div class="screen hidden" id="screen-pause">
+        <div class="panel">
+          <h2 data-i18n="pause.title">Пауза</h2>
+          <button class="btn" id="pause-continue" data-i18n="pause.continue">ПРОДОЛЖИТЬ</button>
+          <button class="btn" id="pause-slow" data-i18n="pause.slow">🐌 Замедление 10 сек за рекламу</button>
+          <button class="btn ghost" id="pause-restart" data-i18n="pause.restart">ЗАНОВО</button>
+          <button class="btn ghost" id="pause-menu" data-i18n="pause.menu">В МЕНЮ</button>
+        </div>
+      </div>
+
+      <!-- ИГРА ОКОНЧЕНА -->
+      <div class="screen hidden" id="screen-over">
+        <div class="panel">
+          <h2 id="over-title" data-i18n="over.title">Игра окончена</h2>
+          <p class="over-score"><span data-i18n="over.score">Счёт: </span><b id="over-score">0</b></p>
+          <p class="over-best"><span data-i18n="over.best">Рекорд: </span><b id="over-best">0</b></p>
+          <p class="over-coins"><span data-i18n="over.coins">Заработано: </span><span class="coin"></span><b id="over-coins">0</b></p>
+          <p class="new-record hidden" id="over-record" data-i18n="over.record">🏆 Новый рекорд!</p>
+          <button class="btn" id="over-continue" data-i18n="over.continue">▶ Продолжить за рекламу</button>
+          <button class="btn" id="over-restart" data-i18n="over.restart">ЕЩЁ РАЗ</button>
+          <button class="btn" id="over-menu" data-i18n="over.menu">В МЕНЮ</button>
+        </div>
+      </div>
+
+      <!-- РЕЖИМЫ -->
+      <div class="screen hidden" id="screen-modes">
+        <div class="panel scroll">
+          <h2 data-i18n="modes.title">Режимы игры</h2>
+          <div class="list" id="modes-list"></div>
+          <h3 class="section-title" data-i18n="difficulty.title">Сложность</h3>
+          <div class="list" id="diff-list"></div>
+          <button class="btn" id="modes-back" data-i18n="back">← Назад</button>
+        </div>
+      </div>
+
+      <!-- СКИНЫ -->
+      <div class="screen hidden" id="screen-skins">
+        <div class="panel scroll">
+          <h2 data-i18n="skins.title">Скины змейки</h2>
+          <div class="skin-grid" id="skins-grid"></div>
+          <p class="hint" data-i18n="skins.hint">Монеты зарабатываются за игру и задания</p>
+          <button class="btn" id="skins-back" data-i18n="back">← Назад</button>
+        </div>
+      </div>
+
+      <!-- ФОНЫ -->
+      <div class="screen hidden" id="screen-bgs">
+        <div class="panel scroll">
+          <h2 data-i18n="bgs.title">Фоны поля</h2>
+          <div class="skin-grid" id="bgs-grid"></div>
+          <p class="hint" data-i18n="bgs.hint">Меняй атмосферу игры</p>
+          <button class="btn" id="bgs-back" data-i18n="back">← Назад</button>
+        </div>
+      </div>
+
+      <!-- ДОСТИЖЕНИЯ -->
+      <div class="screen hidden" id="screen-ach">
+        <div class="panel scroll">
+          <h2 data-i18n="ach.title">Награды</h2>
+          <button class="btn" id="ach-adcoin" data-i18n="ach.adcoin" data-i18n-html>📺 Смотреть рекламу: <span class="coin"></span>+50 монет</button>
+          <p class="hint" id="ach-adcoin-hint">До 3 раз в день</p>
+          <h3 class="section-title" data-i18n="ach.weekly">Недельные задания</h3>
+          <div class="quest-list" id="weekly-list"></div>
+          <h3 class="section-title" data-i18n="ach.achievements">Достижения</h3>
+          <div class="list" id="ach-list"></div>
+          <button class="btn" id="ach-back" data-i18n="back">← Назад</button>
+        </div>
+      </div>
+
+      <!-- ЛИДЕРЫ -->
+      <div class="screen hidden" id="screen-leaders">
+        <div class="panel scroll">
+          <h2 data-i18n="leaders.title">Таблица лидеров</h2>
+          <div class="lb" id="lb-list"><p class="hint">Загрузка...</p></div>
+          <button class="btn" id="leaders-auth" data-i18n="leaders.login">🔑 Войти, чтобы попасть в таблицу</button>
+          <p class="hint" data-i18n="leaders.hintLogin">Вход понадобится, чтобы твой результат появился в рейтинге</p>
+          <button class="btn" id="leaders-back" data-i18n="back">← Назад</button>
+        </div>
+      </div>
+
+      <!-- КАК ИГРАТЬ -->
+      <div class="screen hidden" id="screen-help">
+        <div class="panel scroll">
+          <h2 data-i18n="help.title">Как играть</h2>
+          <h3 class="section-title" data-i18n="help.keys">Управление:</h3>
+          <p class="hint" data-i18n="help.keyArrows">Стрелки или WASD — направление</p>
+          <p class="hint" data-i18n="help.keyPause">Пробел или P — пауза</p>
+          <h3 class="section-title" data-i18n="help.mobile">На телефоне:</h3>
+          <p class="hint" data-i18n="help.swipe">Свайп — направление движения</p>
+          <p class="hint" data-i18n="help.tapPause">Кнопка ⏸ внизу — пауза</p>
+          <p class="hint" data-i18n="help.bonus">Съедай еду, собирай бонусы-звёзды, расти и ставь рекорды!</p>
+          <p class="hint" data-i18n="help.modeTip">Попробуй разные режимы и сложности в меню.</p>
+          <button class="btn" id="help-back" data-i18n="back">← Назад</button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <footer class="bottombar">
+      <button id="pause-btn" class="icon-btn" data-i18n-title="pause.btnTitle" title="Пауза">⏸</button>
+      <button id="sound-btn" class="icon-btn" data-i18n-title="sound.btnTitle" title="Звук">🔊</button>
+    </footer>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/skins.js"></script>
+  <script src="js/backgrounds.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/vendor/vk-bridge.min.js"></script>
+  <script src="js/vk.js"></script>
+  <script src="js/achievements.js"></script>
+  <script src="js/quests.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
