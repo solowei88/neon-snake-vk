@@ -869,10 +869,10 @@
 
     if (tvMode) {
       if (gameState === 'playing') {
-        if (k === 'arrowup' || k === 'w') { e.preventDefault(); setDir(0, -1); }
-        else if (k === 'arrowdown' || k === 's') { e.preventDefault(); setDir(0, 1); }
-        else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); setDir(-1, 0); }
-        else if (k === 'arrowright' || k === 'd') { e.preventDefault(); setDir(1, 0); }
+        if (k === 'arrowup' || k === 'w') setDir(0, -1);
+        else if (k === 'arrowdown' || k === 's') setDir(0, 1);
+        else if (k === 'arrowleft' || k === 'a') setDir(-1, 0);
+        else if (k === 'arrowright' || k === 'd') setDir(1, 0);
         else if (k === ' ' || k === 'p') { e.preventDefault(); openPause(); }
         else if (k === 'escape' || k === 'backspace') { e.preventDefault(); openPause(); }
         return;
@@ -885,10 +885,10 @@
       return;
     }
 
-    if (k === 'arrowup' || k === 'w') setDir(0, -1);
-    else if (k === 'arrowdown' || k === 's') setDir(0, 1);
-    else if (k === 'arrowleft' || k === 'a') setDir(-1, 0);
-    else if (k === 'arrowright' || k === 'd') setDir(1, 0);
+    if (k === 'arrowup' || k === 'w') { e.preventDefault(); setDir(0, -1); }
+    else if (k === 'arrowdown' || k === 's') { e.preventDefault(); setDir(0, 1); }
+    else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); setDir(-1, 0); }
+    else if (k === 'arrowright' || k === 'd') { e.preventDefault(); setDir(1, 0); }
     else if (k === ' ' || k === 'p') {
       e.preventDefault();
       if (gameState === 'playing') openPause();
